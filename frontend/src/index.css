@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --sage: #6B8E23;
+  --beige: #F5F5DC;
+  --offwhite: #F8F6F0;
+  --dark: #333333;
+}
+
+.bg-offwhite{ background-color: var(--offwhite); }
+.bg-beige{ background-color: var(--beige); }
+.text-dark{ color: var(--dark); }
+.text-sage{ color: var(--sage); }
+.bg-sage{ background-color: var(--sage); }
+.border-sage{ border-color: var(--sage); }
+.bg-beige{ background-color: var(--beige); }

@@ -1,0 +1,286 @@
+openapi: 3.0.0
+info:
+  title: Swap Clothes API
+  version: 0.1.0
+  description: API for exchanging clothes between users — minimal OpenAPI spec for V1.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPayload'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400': { description: Bad Request }
+
+  /api/v1/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginPayload'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+
+  /api/v1/auth/me:
+    get:
+      summary: Current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /api/v1/items:
+    get:
+      summary: List and search items
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: brand
+          in: query
+          schema:
+            type: string
+        - name: size
+          in: query
+          schema:
+            type: string
+        - name: condition
+          in: query
+          schema:
+            type: string
+        - name: minValue
+          in: query
+          schema:
+            type: integer
+        - name: maxValue
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Item'
+                  meta:
+                    type: object
+
+  /api/v1/exchanges:
+    post:
+      summary: Create an exchange proposal
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateExchange'
+      responses:
+        '201':
+          description: Exchange created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exchange'
+
+  /api/v1/reviews:
+    post:
+      summary: Create a review for a completed exchange
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReview'
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RegisterPayload:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+      required: [email, password]
+
+    LoginPayload:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+            user:
+              $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+
+    Item:
+      type: object
+      properties:
+        id:
+          type: string
+        owner:
+          $ref: '#/components/schemas/User'
+        title:
+          type: string
+        description:
+          type: string
+        brand:
+          type: string
+        size:
+          type: string
+        condition:
+          type: string
+        estimatedValue:
+          type: integer
+
+    CreateExchange:
+      type: object
+      properties:
+        owner:
+          type: string
+        itemsRequested:
+          type: array
+          items:
+            type: string
+        itemsOffered:
+          type: array
+          items:
+            type: string
+      required: [owner, itemsRequested]
+
+    Exchange:
+      type: object
+      properties:
+        id:
+          type: string
+        requester:
+          $ref: '#/components/schemas/User'
+        owner:
+          $ref: '#/components/schemas/User'
+        itemsRequested:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+        itemsOffered:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+        status:
+          type: string
+
+    CreateReview:
+      type: object
+      properties:
+        exchange:
+          type: string
+        to:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+      required: [exchange, to, rating]
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+        exchange:
+          $ref: '#/components/schemas/Exchange'
+        from:
+          $ref: '#/components/schemas/User'
+        to:
+          $ref: '#/components/schemas/User'
+        rating:
+          type: integer
+        comment:
+          type: string
