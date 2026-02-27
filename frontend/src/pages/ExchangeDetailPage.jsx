@@ -261,7 +261,6 @@ export default function ExchangeDetailPage() {
     // Refresh exchange to update review count
     fetchExchange();
   };
-  };
 
   if (loading) {
     return (
@@ -714,4 +713,4 @@ export default function ExchangeDetailPage() {
       </main>
     </div>
   );
-
+}
